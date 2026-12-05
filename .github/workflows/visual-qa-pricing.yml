@@ -1,0 +1,80 @@
+name: Visual QA
+
+on:
+  pull_request:
+    branches: [demo/pricing-overflow-base]
+    paths: [examples/pricing-overflow/pricing.html]
+
+permissions:
+  contents: read
+
+jobs:
+  pricing-overflow:
+    name: Pricing overflow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - name: Measure base and PR revisions
+        id: measure
+        run: |
+          demo_dir="$RUNNER_TEMP/visual-qa-pricing"
+          fixture=examples/pricing-overflow/pricing.html
+          mkdir -p "$demo_dir"
+          git show "$BASE_SHA:$fixture" > "$demo_dir/before.html"
+          git show "$HEAD_SHA:$fixture" > "$demo_dir/after.html"
+          nix develop --no-write-lock-file -c bash -euo pipefail -c '
+            bun install --frozen-lockfile
+            bun run examples/pricing-overflow/check.ts "$1/before.html" "$1/after.html" "$1/evidence"
+          ' bash "$demo_dir"
+      - name: Upload before screenshot
+        id: before
+        if: ${{ !cancelled() && steps.measure.outcome != 'skipped' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: pricing-before
+          path: ${{ runner.temp }}/visual-qa-pricing/evidence/before.png
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload after screenshot
+        id: after
+        if: ${{ !cancelled() && steps.measure.outcome != 'skipped' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: pricing-after
+          path: ${{ runner.temp }}/visual-qa-pricing/evidence/after.png
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Publish evidence in the check summary
+        if: ${{ !cancelled() }}
+        env:
+          BEFORE_URL: ${{ steps.before.outputs.artifact-url }}
+          AFTER_URL: ${{ steps.after.outputs.artifact-url }}
+          MEASUREMENT: ${{ steps.measure.outcome }}
+        run: |
+          summary="$RUNNER_TEMP/visual-qa-pricing/evidence/summary.md"
+          if [[ ! -f "$summary" ]]; then
+            printf '### Visual QA · Recheck failed\n\nNo measurements were produced. See the job log.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [[ "$MEASUREMENT" == success && ( -z "$BEFORE_URL" || -z "$AFTER_URL" ) ]]; then
+            printf '### Visual QA · Recheck failed\n\nScreenshot evidence could not be uploaded.\n\n' >> "$GITHUB_STEP_SUMMARY"
+            tail -n +2 "$summary" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+          printf '\nBase: `%s` · PR: `%s`\n' "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$BEFORE_URL" ]]; then
+            printf '\n- [Before screenshot](%s)\n' "$BEFORE_URL" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ -n "$AFTER_URL" ]]; then
+            printf '\n- [After screenshot](%s)\n' "$AFTER_URL" >> "$GITHUB_STEP_SUMMARY"
+          fi

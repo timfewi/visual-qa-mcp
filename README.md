@@ -167,6 +167,29 @@ The configured command runs as the server user and inherits its environment.
 The process group is terminated when the run finishes, so no preview server is
 left behind.
 
+## GitHub check demo
+
+The Visual QA check on the pricing demo PR compares the exact base and head
+revisions of the static `/pricing` fixture at 375 × 812 px. Open the check's
+**Details** to see how far the document scrolled horizontally before and after,
+with links to download both viewport screenshots (retained for 14 days).
+
+Only **Fixed** passes: the pricing table must render on both revisions,
+overflow must be positive before the fix, and it must be zero after. **Still
+present**, **Not reproducible**, and **Recheck failed** are non-passing results.
+This demo uses the CLI's captured document geometry, not a pixel diff or a
+count of findings. The workflow is scoped to the pricing fixture on PRs into
+`demo/pricing-overflow-base`.
+
+To rerun from the PR branch after fetching the base branch, use the development
+shell with dependencies installed:
+
+```sh
+scratch=$(mktemp -d)
+git show origin/demo/pricing-overflow-base:examples/pricing-overflow/pricing.html > "$scratch/before.html"
+bun run examples/pricing-overflow/check.ts "$scratch/before.html" examples/pricing-overflow/pricing.html "$scratch/evidence"
+```
+
 ## Workflows
 
 These workflows use `visual-qa-mcp mcp` over stdio. The Nix package and development

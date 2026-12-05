@@ -16,5 +16,5 @@
     "target": "ES2024",
     "types": ["node", "bun"]
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts"]
+  "include": ["src/**/*.ts", "examples/**/*.ts", "tests/**/*.ts"]
 }
