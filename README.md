@@ -178,7 +178,7 @@ Only **Fixed** passes: the pricing table must render on both revisions,
 overflow must be positive before the fix, and it must be zero after. **Still
 present**, **Not reproducible**, and **Recheck failed** are non-passing results.
 This demo uses the CLI's captured document geometry, not a pixel diff or a
-count of findings. The workflow is scoped to the pricing fixture on PRs into
+count of findings. The workflow only runs for PRs into
 `demo/pricing-overflow-base`.
 
 To rerun from the PR branch after fetching the base branch, use the development

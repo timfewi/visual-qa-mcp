@@ -3,7 +3,6 @@ name: Visual QA
 on:
   pull_request:
     branches: [demo/pricing-overflow-base]
-    paths: [examples/pricing-overflow/pricing.html]
 
 permissions:
   contents: read
@@ -31,10 +30,9 @@ jobs:
           mkdir -p "$demo_dir"
           git show "$BASE_SHA:$fixture" > "$demo_dir/before.html"
           git show "$HEAD_SHA:$fixture" > "$demo_dir/after.html"
-          nix develop --no-write-lock-file -c bash -euo pipefail -c '
-            bun install --frozen-lockfile
-            bun run examples/pricing-overflow/check.ts "$1/before.html" "$1/after.html" "$1/evidence"
-          ' bash "$demo_dir"
+          nix develop --no-write-lock-file -c bun install --frozen-lockfile
+          nix develop --no-write-lock-file -c bun run examples/pricing-overflow/check.ts \
+            "$demo_dir/before.html" "$demo_dir/after.html" "$demo_dir/evidence"
       - name: Upload before screenshot
         id: before
         if: ${{ !cancelled() && steps.measure.outcome != 'skipped' }}
@@ -71,7 +69,7 @@ jobs:
             exit 1
           fi
           cat "$summary" >> "$GITHUB_STEP_SUMMARY"
-          printf '\nBase: `%s` · PR: `%s`\n' "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+          printf '\nBase: %s · PR: %s\n' "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
           if [[ -n "$BEFORE_URL" ]]; then
             printf '\n- [Before screenshot](%s)\n' "$BEFORE_URL" >> "$GITHUB_STEP_SUMMARY"
           fi
