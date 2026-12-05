@@ -174,6 +174,11 @@ revisions of the static `/pricing` fixture at 375 × 812 px. Open the check's
 **Details** to see how far the document scrolled horizontally before and after,
 with links to download both viewport screenshots (retained for 14 days).
 
+![Animated mobile proof: 48 px of horizontal overflow before the fix and none after](examples/pricing-overflow/pricing-overflow-proof.gif)
+
+This animation uses the check's actual 375 × 812 screenshots and shows the measured
+change in document overflow: 48 px before the fix, 0 px after.
+
 Only **Fixed** passes: the pricing table must render on both revisions,
 overflow must be positive before the fix, and it must be zero after. **Still
 present**, **Not reproducible**, and **Recheck failed** are non-passing results.
