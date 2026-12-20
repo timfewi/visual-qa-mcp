@@ -45,6 +45,13 @@ describe("argument parsing", () => {
     expect(args.flags.get("route")).toEqual(["/"]);
   });
 
+  test("keeps commands after boolean flags and preserves inline text", () => {
+    const args = parseArgs(["--json", "inspect", "--brief=--help"]);
+    expect(args.command).toBe("inspect");
+    expect(args.flags.get("brief")).toEqual(["--help"]);
+    expect(args.flags.has("help")).toBe(false);
+  });
+
   test("keeps values that contain equals signs", () => {
     const args = parseArgs(["inspect", "--brief=dark mode=yes"]);
     expect(args.flags.get("brief")).toEqual(["dark mode=yes"]);
@@ -61,10 +68,28 @@ describe("CLI commands", () => {
     expect(output.join("\n")).toContain("approve-baseline");
   });
 
-  test("prints the version", async () => {
-    const { output, io } = capture();
-    expect(await runCli(["--version"], io)).toBe(0);
-    expect(output.join("\n")).toContain("visual-qa-mcp");
+  test("prints only the version for each alias", async () => {
+    for (const alias of ["version", "--version", "-v"]) {
+      const { output, errors, io } = capture();
+      expect(await runCli([alias], io)).toBe(0);
+      expect(output).toHaveLength(1);
+      expect(output[0]).toMatch(/^visual-qa-mcp \S+$/);
+      expect(errors).toEqual([]);
+    }
+  });
+
+  test("help and version exit before loading a config or approving baselines", async () => {
+    for (const option of ["--help", "-h", "--version", "-v"]) {
+      const { output, errors, io } = capture();
+      const code = await runCli(["approve-baseline", option, "--config", "missing.json"], io);
+      expect(code).toBe(0);
+      expect(errors).toEqual([]);
+      if (option === "-h" || option === "--help") {
+        expect(output.join("\n")).toContain("Usage:");
+      } else {
+        expect(output.join("\n")).toMatch(/^visual-qa-mcp \S+$/);
+      }
+    }
   });
 
   test("rejects unknown commands with usage exit code", async () => {
