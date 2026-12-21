@@ -21,6 +21,7 @@
           dependencyCpu = if system == "aarch64-linux" then "arm64" else "x64";
           dependencyHashes = import ./nix/dependency-hashes.nix;
           bunDeps = pkgs.callPackage ./packages/bun-deps.nix {
+            bun = import ./bun.nix pkgs;
             src = sources.dependencies;
             cpu = dependencyCpu;
             hash = dependencyHashes.${system};

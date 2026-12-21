@@ -21,6 +21,7 @@ let
     system:
     let
       pkgs = flake.inputs.nixpkgs.legacyPackages.${system};
+      bun = import ../bun.nix pkgs;
       package = flake.packages.${system}.default;
       shell = flake.devShells.${system}.default;
     in
@@ -32,7 +33,9 @@ let
     assert package.bunDeps == flake.packages.${system}.bun-deps;
     assert package.bunDeps.system == system;
     assert package.dependencyCpu == (if system == "aarch64-linux" then "arm64" else "x64");
-    assert manifest.packageManager == "bun@${pkgs.bun.version}";
+    assert builtins.elem bun shell.nativeBuildInputs;
+    assert builtins.elem bun package.bunDeps.nativeBuildInputs;
+    assert manifest.packageManager == "bun@${bun.version}";
     assert manifest.dependencies.playwright == pkgs.playwright-driver.version;
     assert toString shell.PLAYWRIGHT_BROWSERS_PATH == toString pkgs.playwright-driver.browsers;
     {

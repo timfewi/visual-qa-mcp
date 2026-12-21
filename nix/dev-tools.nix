@@ -3,7 +3,7 @@
   packages = with pkgs; [
     bashInteractive
     biome
-    bun
+    (import ../bun.nix pkgs)
     cacert
     coreutils
     deadnix
