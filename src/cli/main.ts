@@ -32,7 +32,8 @@ Commands:
   annotate                  Render annotation overlays and the HTML review report
   approve-baseline          Explicitly approve captured screenshots as baselines
   validate-config           Validate the configuration file and exit
-  help, --help              Show this help
+  help, --help, -h          Show this help
+  version, --version, -v    Print the version
 
 Common options:
   --config <path>           Configuration file (default: auto-discovered)
@@ -87,6 +88,10 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   let command = "";
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index] as string;
+    if (token === "-h" || token === "-v") {
+      pushFlag(flags, token === "-h" ? "help" : "version", "true");
+      continue;
+    }
     if (!token.startsWith("--")) {
       if (command === "") {
         command = token;
@@ -103,7 +108,15 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     }
     const value = inlineValue ?? argv[index + 1];
     if (inlineValue === undefined) {
-      if (value === undefined || value.startsWith("--")) {
+      if (
+        name === "help" ||
+        name === "version" ||
+        name === "json" ||
+        value === undefined ||
+        value.startsWith("--") ||
+        value === "-h" ||
+        value === "-v"
+      ) {
         pushFlag(flags, name, "true");
         continue;
       }
@@ -136,17 +149,16 @@ export async function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): P
   const args = parseArgs(argv);
   const json = flagValue(args, "json") !== undefined;
 
-  if (
-    args.command === "" ||
-    args.command === "help" ||
-    args.command === "--help" ||
-    args.command === "-h"
-  ) {
+  if (args.flags.has("help") || args.command === "help") {
     io.stdout(HELP);
     return 0;
   }
-  if (args.command === "--version" || args.command === "-v" || args.command === "version") {
+  if (args.flags.has("version") || args.command === "version") {
     io.stdout(`${SERVER_NAME} ${SERVER_VERSION}`);
+    return 0;
+  }
+  if (args.command === "") {
+    io.stdout(HELP);
     return 0;
   }
 
