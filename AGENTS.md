@@ -3,8 +3,8 @@
 - Keep credentials, personal data and runtime state outside Git.
 - Preserve existing user changes. Write documentation and CLI text in English.
 - Run `just lint` after meaningful changes and `just verify` before handoff.
-  An external `project-check` runner uses the same recipes through
-  `.project-checks.json`. Run checks explicitly.
+  An external `checkflow` runner uses the same recipes through
+  `.githooks/checks/config.json`. Run checks explicitly.
 - Missing tools or offline dependencies are environment blockers, not failures.
 - Task-scoped staging is authorized. After review and required checks, commit
   the task changes and push to the current branch's existing upstream. Preserve

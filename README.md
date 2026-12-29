@@ -61,8 +61,8 @@ Browser-backed integration tests are skipped with an explicit diagnostic when no
 Chromium is available, for example outside `nix develop`.
 The source check still fails if declared Bun or Playwright versions differ from
 the pinned Nix tools, so a mismatched browser revision cannot silently skip
-integration coverage. An external `project-check` runner can invoke the same
-recipes through `.project-checks.json`.
+integration coverage. An external `checkflow` runner can invoke the same
+recipes through `.githooks/checks/config.json`.
 
 ## MCP surface
 

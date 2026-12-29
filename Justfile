@@ -1,4 +1,4 @@
-set shell := ["bash", ".just-shell"]
+set shell := ["bash", ".githooks/just-shell"]
 set positional-arguments
 
 # Format, lint, typecheck and test.
@@ -6,10 +6,10 @@ check:
     bun run check
 
 fmt:
-    @python3 .project-format.py write default
+    @python3 .githooks/checks/format.py write default
 
 fmt-check:
-    @python3 .project-format.py check default
+    @python3 .githooks/checks/format.py check default
 
 # Start the stdio MCP server from the development checkout.
 start *args:
@@ -20,7 +20,7 @@ test:
 
 # Set up the optional pre-commit check in this checkout.
 hooks:
-    @python3 .husky-setup.py
+    @python3 .githooks/setup.py
 
 # Open the guide using an external Tabula installation.
 tabula-view:

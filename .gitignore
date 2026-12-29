@@ -3,7 +3,6 @@
 /.devenv.flake.nix
 /devenv.local.nix
 /devenv.local.yaml
-/.husky/_/
 result
 result-*
 __pycache__/

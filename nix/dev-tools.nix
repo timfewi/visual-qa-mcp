@@ -8,7 +8,6 @@
     coreutils
     deadnix
     git
-    husky
     jq
     just
     nixfmt
